@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 时代个人战略工作台</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --bg2:#ece8df; --ink:#1b1c1e; --sub:#5c5e64; --card:#fffdfa;
+    --line:#e2ddd2; --accent:#3b5bdb; --accent-soft:#e7edfb; --accent2:#e8590c; --accent2-soft:#fdeee3;
+    --good:#2b8a3e; --warn:#e8a308; --bad:#e03131; --shadow:0 1px 2px rgba(20,20,20,.06),0 8px 24px rgba(20,20,20,.06);
+    --radius:18px;
+  }
+  [data-theme="dark"]{
+    --bg:#121416; --bg2:#1a1d20; --ink:#ececec; --sub:#a6a8ae; --card:#1c1f22;
+    --line:#2c3034; --accent:#748ffc; --accent-soft:#232a3d; --accent2:#ffa94d; --accent2-soft:#3a2a1c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  a{color:inherit;text-decoration:none}
+  .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:18px;height:58px}
+  .brand{font-weight:700;letter-spacing:.02em;font-size:15px}
+  .nav-links{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+  .nav-links a{font-size:13.5px;color:var(--sub)}
+  .nav-links a:hover{color:var(--ink)}
+  .theme-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+  section{padding:64px 0}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:12px}
+  h1{font-size:clamp(30px,5vw,46px);line-height:1.2;font-weight:800;letter-spacing:-.01em}
+  h2{font-size:clamp(23px,3vw,30px);font-weight:750;margin-bottom:16px;letter-spacing:-.01em}
+  h3{font-size:17px;font-weight:650;margin-bottom:8px}
+  p.lead{font-size:17px;color:var(--sub);max-width:680px}
+  .muted{color:var(--sub)}
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);overflow-x:auto}
+  table{min-width:560px}
+  .chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+  .chip.o{background:var(--accent2-soft);color:var(--accent2)}
+  .note{font-size:13px;color:var(--sub);border-left:3px solid var(--line);padding-left:14px;margin-top:16px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--sub);font-weight:600}
+  td .t{display:block}
+  .tag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--bg2);color:var(--sub)}
+  .hero{padding:88px 0 56px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+  .hero p.lead{margin-top:18px}
+  .hero-cta{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600}
+  .btn.p{background:var(--ink);color:var(--bg)}
+  .btn.s{border:1px solid var(--line);background:var(--card)}
+  .stat{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}
+  .stat div b{font-size:22px;display:block}
+  .stat div span{font-size:12.5px;color:var(--sub)}
+  .path{position:relative}
+  .path .num{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em}
+  .icon{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .icon.o{background:var(--accent2-soft)}
+  ul.tight{list-style:none;margin-top:10px}
+  ul.tight li{padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+  .tier{border-top:3px solid var(--accent)}
+  .tier.t2{border-color:#7048e8}
+  .tier.t3{border-color:var(--accent2)}
+  .tier.t4{border-color:var(--bad)}
+  .bar{height:8px;border-radius:999px;background:var(--bg2);overflow:hidden;margin:10px 0}
+  .bar i{display:block;height:100%;border-radius:999px}
+  .flow{width:100%;height:auto}
+  .details{margin-top:14px}
+  details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;padding:15px 18px;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::after{content:"+";color:var(--sub);font-size:18px}
+  details[open] summary::after{content:"–"}
+  details .body{padding:0 18px 16px;font-size:14px;color:var(--sub)}
+  .risk{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+  .risk .n{font-weight:700;color:var(--accent)}
+  .risk .r b{display:block;font-size:14.5px}
+  .risk .r p{font-size:13.5px;color:var(--sub)}
+  .model-row{display:grid;grid-template-columns:180px 1fr 90px;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:center}
+  .model-row .st{font-size:12px;text-align:center;border-radius:6px;padding:3px 8px}
+  .st.ok{background:#e6f4ea;color:var(--good)}
+  .st.mid{background:#fff4e0;color:var(--warn)}
+  .callout{background:var(--ink);color:var(--bg);border-radius:var(--radius);padding:28px}
+  .callout h3{color:var(--bg)}
+  .callout p{color:#c9cacd}
+  .foot{padding:36px 0 60px;color:var(--sub);font-size:12.5px}
+  .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .vcard .num{font-size:13px;color:var(--accent2);font-weight:700}
+  .src{font-size:12px;color:var(--sub)}
+  @media(max-width:860px){
+    .g3,.g2,.vgrid{grid-template-columns:1fr}
+    .hero-grid{grid-template-columns:1fr}
+    .model-row{grid-template-columns:1fr;gap:4px}
+    .nav-links{display:none}
+    .stat{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <span class="brand">个人战略工作台</span>
+    <div class="nav-links">
+      <a href="#why">根源</a><a href="#three">三条路</a><a href="#tiers">分层</a>
+      <a href="#github">工作台</a><a href="#risks">风险</a><a href="#models">模型</a>
+      <a href="#scale">100×</a><a href="#validate">验证</a>
+    </div>
+    <button class="theme-btn" id="theme">切换深色</button>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">AI 时代 · 个人路径与工作流</div>
+      <h1>当答案越来越便宜，<br>值钱的是定义问题、连接真人、搭自己的系统。</h1>
+      <p class="lead">这页把刷屏的新工具、热词和恐慌先剥掉，只看底层价值流动：普通人能走通的路有哪几条，不同层级的人怎么用 AI，以及一个可复用、可恢复的个人工作台长什么样。</p>
+      <div class="hero-cta">
+        <a class="btn p" href="#three">先看三条路</a>
+        <a class="btn s" href="#github">看工作台调研</a>
+      </div>
+      <div class="stat">
+        <div><b>3</b><span>条可走通的路径</span></div>
+        <div><b>4</b><span>个年薪使用层级</span></div>
+        <div><b>18</b><span>个开源工作台候选</span></div>
+        <div><b>20</b><span>条风险对策</span></div>
+      </div>
+    </div>
+    <div class="card" aria-label="机制示意">
+      <svg class="flow" viewBox="0 0 360 300" role="img">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#e8590c"/></linearGradient></defs>
+        <circle cx="180" cy="150" r="58" fill="none" stroke="url(#g1)" stroke-width="2"/>
+        <circle cx="180" cy="150" r="10" fill="url(#g1)"/>
+        <g font-size="11" fill="#5c5e64" text-anchor="middle">
+          <rect x="34" y="40" width="92" height="40" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="80" y="64">输入 / 问题</text>
+          <rect x="234" y="40" width="92" height="40" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="280" y="64">生成候选</text>
+          <rect x="34" y="220" width="92" height="40" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="80" y="244">评审门</text>
+          <rect x="234" y="220" width="92" height="40" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="280" y="244">落盘归档</text>
+        </g>
+        <path d="M126 60 L234 60" stroke="#c9c6bd" stroke-width="1.5" marker-end="url(#a)"/>
+        <path d="M280 80 L220 128" stroke="#c9c6bd" stroke-width="1.5"/>
+        <path d="M140 172 L90 220" stroke="#c9c6bd" stroke-width="1.5"/>
+        <path d="M126 240 L234 240" stroke="#c9c6bd" stroke-width="1.5" marker-end="url(#a)"/>
+        <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c9c6bd"/></marker></defs>
+      </svg>
+      <p class="src" style="margin-top:10px">机制示意：生成 → 评审 → 归档的可复用闭环，人工守住判断与验收。</p>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 焦虑根源 ===== -->
+<section id="why">
+  <div class="wrap">
+    <div class="kicker">为什么会焦虑</div>
+    <h2>恐慌不是因为 AI 太快，而是你还在用机器的标准定义自己</h2>
+    <p class="lead">过去十几年的教育和职场，把大量精力花在背诵、套模板、按流程执行上——这些恰恰是大模型几秒钟就能做到 80 分的部分。拿自己的短板去碰机器的强项，自然会慌。</p>
+    <div class="grid g3" style="margin-top:28px">
+      <div class="card">
+        <div class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b5bdb" stroke-width="2"><path d="M4 17l6-6 4 4 6-8"/><path d="M14 7h6v6"/></svg>
+        </div>
+        <h3>莫拉维克悖论</h3>
+        <p class="muted" style="font-size:14px">高速计算、海量记忆、套规则写标准文本，对机器容易；在混乱真实环境里察言观色、感知情绪、应对突发，对机器极难。</p>
+      </div>
+      <div class="card">
+        <div class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b5bdb" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8 4 0"/></svg>
+        </div>
+        <h3>锯齿状前沿</h3>
+        <p class="muted" style="font-size:14px">AI 能力边界不是一条整齐直线。在它见过、标准化的区间里增效很强；越过边界进入综合判断，放任它做主反而更容易出错。</p>
+      </div>
+      <div class="card">
+        <div class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b5bdb" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <h3>别睡着在方向盘后</h3>
+        <p class="muted" style="font-size:14px">AI 输出流畅又自信，很多人看着看着就放弃思考，把它的答案当标准答案，连它开始胡说都没察觉。</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:28px">
+      <h3>两种好用法，一个反面教材</h3>
+      <p style="margin-top:8px">半人马：清楚切分边界，哪些交给 AI 跑，哪些核心判断自己做。赛博格：把 AI 嵌进思考链条，不断追问、反驳、修正。反面：直接把决策权交出去，变成「自我自动化者」。决定结果的不是 AI 本身，而是用 AI 的人。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 三条路 ===== -->
+<section id="three">
+  <div class="wrap">
+    <div class="kicker">价值流动之后</div>
+    <h2>真正走得通的三条路</h2>
+    <p class="lead">标准执行成本趋近于零时，哪些东西反而更值钱？下面三条不限岗位和年龄，可单选，也可以一条为主、另外两条辅助。</p>
+    <div class="grid g3" style="margin-top:28px">
+      <div class="card path">
+        <div class="num">路径 01 · 向上</div>
+        <h3 style="margin-top:8px">成为问题的定义者</h3>
+        <p class="muted" style="font-size:14px">AI 擅长回答「怎么做」，但不会自己判断这件值不值得做、目标是什么、标准是什么、风险在哪。核心能力是元认知：跳出来审视思路，辨别答案靠不靠谱。</p>
+        <ul class="tight">
+          <li>好问题 + 辨别好答案的眼光</li>
+          <li>立住核心骨架，再让 AI 找反方、查漏洞、比结构</li>
+          <li>从执行者转向定问题、设标准、为结果把关的指挥者</li>
+        </ul>
+      </div>
+      <div class="card path">
+        <div class="num">路径 02 · 向现实</div>
+        <h3 style="margin-top:8px">成为真实世界的连接者</h3>
+        <p class="muted" style="font-size:14px">数字内容越工整越多，信任、真实体感、隐性共识、复杂人际博弈反而溢价。这些默会知识写不进训练语料，也没法靠提示词批量复制。</p>
+        <ul class="tight">
+          <li>共情、临场判断、长期信誉、线下与人际网络</li>
+          <li>AI 能出话术方案，但替不了信任，也担不了后果</li>
+          <li>靠谱、真诚、能把事落地的「活人」溢价更高</li>
+        </ul>
+      </div>
+      <div class="card path">
+        <div class="num">路径 03 · 复利</div>
+        <h3 style="margin-top:8px">成为小系统的搭建者</h3>
+        <p class="muted" style="font-size:14px">有效的复杂系统，一定从有效的简单系统演化而来。从手边最具体的痛点出发，用 AI 搭一个又一个微型工作流，慢慢沉淀成个人资产。</p>
+        <ul class="tight">
+          <li>工作流、小工具、方法论都是可复用资产</li>
+          <li>把高频重复流程固化成「经验 + AI 处理」</li>
+          <li>用 AI 把自己变成一家能运转的微型公司</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">稳妥站位：以一条为主，小系统省时间，问题定义拉上限，真实连接筑底盘。三者合在一起，AI 越强，你的杠杆越大。</p>
+  </div>
+</section>
+
+<!-- ===== 分层 ===== -->
+<section id="tiers">
+  <div class="wrap">
+    <div class="kicker">不同层级怎么用 AI</div>
+    <h2>分水岭不是 prompt 写得好不好</h2>
+    <p class="lead">而是谁定义评价标准、谁掌握验证回路、谁控制目标函数。薪资越高，AI 承担的执行层比例越低，承担的反证、推演、评估比例越高。</p>
+    <div class="grid g2" style="margin-top:28px">
+      <div class="card tier t1">
+        <span class="chip">30–80w</span>
+        <h3>效率放大器</h3>
+        <p class="muted" style="font-size:14px">原型代码、调试、论文摘要、基线方案、测试用例、实验日志、可视化、PRD、需求拆解、评审自查。人工定框架，AI 填细节，人工全量审核、跑测试、埋 case。</p>
+        <div class="bar"><i style="width:70%;background:#3b5bdb"></i></div>
+        <p class="src">不交给 AI：架构取舍、指标优先级、风险判断。常见卡点是直接让 AI 出最终方案，缺验证和边界校验。</p>
+      </div>
+      <div class="card tier t2">
+        <span class="chip">100–300w</span>
+        <h3>自动化实验台</h3>
+        <p class="muted" style="font-size:14px">自建小型 Agent 工作流自动拉论文、复现代码、跑消融、记指标、画图；写评估集，用 LLM-as-judge 把主观效果变成可迭代指标；多模型交叉校验。</p>
+        <div class="bar"><i style="width:55%;background:#7048e8"></i></div>
+        <p class="src">人聚焦：选方向、提假设、解读失败案例、判断哪条路径值得投算力。</p>
+      </div>
+      <div class="card tier t3">
+        <span class="chip o">500w–千万</span>
+        <h3>假设生成器 + 红队对手</h3>
+        <p class="muted" style="font-size:14px">造新 Benchmark 与新标尺；搭自改进闭环，人做高阶复盘与叫停；对抗推演失败路径、安全与商业陷阱；对齐团队、争取算力资源。</p>
+        <div class="bar"><i style="width:35%;background:#e8590c"></i></div>
+        <p class="src">现金占比低，大头是限制性股权与长期激励。</p>
+      </div>
+      <div class="card tier t4">
+        <span class="chip o">上亿级</span>
+        <h3>决策沙盘</h3>
+        <p class="muted" style="font-size:14px">推演多路线概率分布（成功率、算力消耗、竞品进度、安全风险）；Agent 批量模拟产品、市场、监管、算力情景。AI 只做多维压力测试与反方推演，不替人下注。</p>
+        <div class="bar"><i style="width:18%;background:#e03131"></i></div>
+        <p class="src">收入是「路线决策权」的期权对价，路线错了价值归零。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px">
+      <table>
+        <thead><tr><th>层级</th><th>核心价值</th><th>AI 角色</th><th>人的核心工作</th></tr></thead>
+        <tbody>
+          <tr><td>30–80w</td><td>高质量交付、高效落地</td><td>写代码、整理、初稿、辅助实验</td><td>把控方案、验收、排坑、落地风险</td></tr>
+          <tr><td>100–300w</td><td>稳定产出模型效果、迭代基线</td><td>自动化实验、超参搜索、指标采集</td><td>设计假设、解读实验、选优化方向</td></tr>
+          <tr><td>500w–千万</td><td>开辟子方向、定义新标准</td><td>红队、多模型校验、自主闭环</td><td>定义问题、设计评估、争取资源</td></tr>
+          <tr><td>上亿</td><td>押注主路线、分配巨额资源</td><td>情景沙盘、对抗推演、风险压测</td><td>承担路线成败的不对称决策</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GitHub 调研 ===== -->
+<section id="github">
+  <div class="wrap">
+    <div class="kicker">个人 AI 工作台 · GitHub 调研</div>
+    <h2>本地/远程模型调度 + 多智能体编排、审查与恢复</h2>
+    <p class="lead">样题：输入一份脱敏的座舱交互需求与约束清单，交付交互方案、备选对比、风险清单和评审一页纸。通过标准：方案过既定评估维度打分，人工审查门通过，失败可从断点续跑且不重复执行，产物落盘可追溯。</p>
+    <p class="note">检索日期 2026-12-14。本轮 GitHub API 未鉴权限流，仓库经主页抽样核对；<b>未在本机克隆实测</b>，未实跑项标注「待核验」。排名口径：业务适配 40% / 本地远程协同 30% / 追踪恢复 20% / 维护许可 10%，Stars 仅作同分参考。</p>
+
+    <div class="card" style="margin-top:24px">
+      <table>
+        <thead><tr><th>#</th><th>项目</th><th>定位</th><th>证据等级</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>OpenHands</td><td>自托管智能体控制中心，多后端可切</td><td><span class="tag">演示+源码文档</span></td></tr>
+          <tr><td>2</td><td>Dify</td><td>可视化 LLM 工作流编排，自托管，多模型接入</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>3</td><td>LangGraph</td><td>图式状态机，断点恢复、human-in-the-loop</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>4</td><td>n8n</td><td>通用自动化工作流，可自托管，节点接模型/API</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>5</td><td>CrewAI</td><td>多角色智能体协作框架</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>6</td><td>AutoGen</td><td>多智能体对话协作，可插人工节点</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>7</td><td>MetaGPT</td><td>软件公司式多角色 SOP 协作</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>8</td><td>Flowise</td><td>拖拽式 LLM 链/智能体搭建，自托管</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>9</td><td>aider</td><td>终端结对编码，本地仓库，可接多模型</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>10</td><td>Cline</td><td>IDE 内自主任务智能体，人工审批门</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>11</td><td>Continue</td><td>开源 IDE 助手，本地/远程模型可配</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>12</td><td>goose</td><td>本地优先可扩展智能体</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>13</td><td>AutoGPT</td><td>自主任务拆解执行，前端可观测</td><td><span class="tag">源码文档可见</span></td></tr>
+          <tr><td>14</td><td>AG2</td><td>AutoGen 分支，多智能体编排</td><td><span class="tag">待核验</span></td></tr>
+          <tr><td>15</td><td>OpenAgents</td><td>共享空间 + Launcher 纳管本地 CLI 智能体</td><td><span class="tag">演示可见</span></td></tr>
+          <tr><td>16</td><td>MS Conductor</td><td>YAML 确定性编排，零 token 路由，按 agent 配模型</td><td><span class="tag">官方博客/源码</span></td></tr>
+          <tr><td>17</td><td>crewplane</td><td>可审查、可恢复，落盘交接，复用已完成阶段</td><td><span class="tag">待核验</span></td></tr>
+          <tr><td>18</td><td>OMA</td><td>自托管 TS 运行时，审批门、离线审计</td><td><span class="tag">待核验</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:28px 0 12px">三条路径：正常执行 / 模型超时 / 人工退回</h3>
+    <div class="card">
+      <svg class="flow" viewBox="0 0 960 360" role="img" aria-label="三路径流程示意">
+        <defs>
+          <marker id="m" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#9aa0a6"/></marker>
+        </defs>
+        <!-- 正常 -->
+        <g font-size="12" fill="#1b1c1e">
+          <text x="20" y="34" fill="#2b8a3e" font-weight="700">正常执行</text>
+          <rect x="20" y="50" width="150" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="95" y="77" text-anchor="middle">输入需求</text>
+          <rect x="220" y="50" width="150" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="295" y="77" text-anchor="middle">澄清 agent</text>
+          <rect x="420" y="50" width="150" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="495" y="77" text-anchor="middle">方案生成</text>
+          <rect x="620" y="50" width="150" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="695" y="77" text-anchor="middle">评审 agent</text>
+          <rect x="820" y="50" width="120" height="44" rx="10" fill="#e6f4ea" stroke="#2b8a3e"/>
+          <text x="880" y="77" text-anchor="middle">人工过门</text>
+          <path d="M170 72 L220 72" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+          <path d="M370 72 L420 72" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+          <path d="M570 72 L620 72" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+          <path d="M770 72 L820 72" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+        </g>
+        <!-- 超时 -->
+        <g font-size="12" fill="#1b1c1e">
+          <text x="20" y="154" fill="#e8a308" font-weight="700">模型超时 / 熔断</text>
+          <rect x="220" y="170" width="180" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="310" y="197" text-anchor="middle">保留已落盘产物与状态</text>
+          <rect x="460" y="170" width="180" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="550" y="197" text-anchor="middle">切备用/本地模型</text>
+          <rect x="700" y="170" width="180" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="790" y="197" text-anchor="middle">断点续跑，不重复已完成</text>
+          <path d="M400 192 L460 192" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+          <path d="M640 192 L700 192" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+        </g>
+        <!-- 退回 -->
+        <g font-size="12" fill="#1b1c1e">
+          <text x="20" y="274" fill="#e03131" font-weight="700">人工退回</text>
+          <rect x="220" y="290" width="180" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="310" y="317" text-anchor="middle">审查门不通过</text>
+          <rect x="460" y="290" width="180" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="550" y="317" text-anchor="middle">带驳回意见与反证记录</text>
+          <rect x="700" y="290" width="180" height="44" rx="10" fill="#fff" stroke="#e2ddd2"/>
+          <text x="790" y="317" text-anchor="middle">退回指定阶段重跑</text>
+          <path d="M400 312 L460 312" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+          <path d="M640 312 L700 312" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#m)"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="details">
+      <details open>
+        <summary>最值得移植的一项机制</summary>
+        <div class="body"><b>已完成阶段持久化 + 校验后复用</b>（crewplane / LangGraph 路线）：每阶段产物、清单、指标落盘并附可校验签名；恢复时先校验已有产物，通过则跳过，不通过才重跑。这是个人工作台从「单次对话」走向「可复现流水线」的最小可行内核。</div>
+      </details>
+      <details>
+        <summary>前 3 名试跑指令（缺环境/凭证，未验证项已标注）</summary>
+        <div class="body">
+          <p><b>OpenHands：</b>本地起 Agent Canvas，后端选本机 Docker；先跑单模型基线，再接第二个后端对比。通过条件：产出评审一页纸，审查门可人工驳回，产物落盘。未验证：本机 Docker/模型凭证、恢复与交接实测。</p>
+          <p style="margin-top:8px"><b>Dify：</b>画布搭「澄清→生成→评审→归档」节点，按节点配模型。通过条件：评审节点可输出打分，失败节点可重跑。未验证：自托管部署与模型密钥。</p>
+          <p style="margin-top:8px"><b>LangGraph：</b>建图，评审处加中断节点；注入一次超时模拟，验证从断点续跑。通过条件：已完成阶段不重复执行，状态持久化可读取。未验证：本地 Python 环境与模型 key。</p>
+        </div>
+      </details>
+      <details>
+        <summary>可借用的具体做法（逐项）</summary>
+        <div class="body">
+          <ul class="tight">
+            <li><b>OpenHands：</b>同一前端 + 可切换执行后端；任务板与自动化模板；本地优先、可上云续跑。</li>
+            <li><b>Dify：</b>把「定义问题→生成候选→评审门」做成节点流水线，变量与产物在画布内可追溯。</li>
+            <li><b>LangGraph：</b>审查门用中断节点实现；失败后从已落盘状态续跑。</li>
+            <li><b>n8n：</b>高频重复流程固化成可复用工作流，人工节点做审批。</li>
+            <li><b>CrewAI / AutoGen：</b>拆角色链；多模型互相拷问做对抗校验。</li>
+            <li><b>Conductor：</b>结构已知的流程不要让 LLM 动态规划，省成本、降延迟、提高可预测性。</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 风险 ===== -->
+<section id="risks">
+  <div class="wrap">
+    <div class="kicker">规避与检测</div>
+    <h2>20 条常见风险与对策</h2>
+    <p class="lead">多数焦虑不是来自能力不足，而是被焦虑硬控、追着风口乱跑。下面每条都配一个可落地动作。</p>
+    <div class="grid g2" style="margin-top:24px">
+      <div>
+        <div class="risk"><span class="n">1</span><div class="r"><b>信息过载型分析瘫痪</b><p>只有具体岗位要投/要验证公司时才主动搜；每天 2 小时从看情报改为改作品集或投递。</p></div></div>
+        <div class="risk"><span class="n">2</span><div class="r"><b>完美主义作品集陷阱</b><p>设硬截止，本周五前发出 3 个可投递案例；先做够用版，按面试反馈迭代。</p></div></div>
+        <div class="risk"><span class="n">3</span><div class="r"><b>城市选择过度优化</b><p>本周成都、重庆各投 5–8 个，用真实回复率定重心。</p></div></div>
+        <div class="risk"><span class="n">4</span><div class="r"><b>薪酬锚定过高</b><p>拆两层：先进体系的岗位 + 理想薪资岗位并行。</p></div></div>
+        <div class="risk"><span class="n">5</span><div class="r"><b>沉没成本绑定游戏经验</b><p>开头先写能解决座舱交互什么问题，游戏经验只放可迁移部分。</p></div></div>
+        <div class="risk"><span class="n">6</span><div class="r"><b>全有或全无转型</b><p>接受中间态：供应商岗、车载外包、游戏公司内车载项目都算过渡。</p></div></div>
+        <div class="risk"><span class="n">7</span><div class="r"><b>工具跳跃症</b><p>本月只深挖一个工具到能出完整案例，其余进「以后再看」清单。</p></div></div>
+        <div class="risk"><span class="n">8</span><div class="r"><b>确认偏误</b><p>每次看 JD 强制记一条不利信息，每周复盘反面数据。</p></div></div>
+        <div class="risk"><span class="n">9</span><div class="r"><b>并行项目精力分散</b><p>主线只留 HMI 作品集，其他暂停或降级到周末可做。</p></div></div>
+        <div class="risk"><span class="n">10</span><div class="r"><b>外部验证依赖</b><p>用投递数量 + 面试反馈替代「准备程度感觉」。</p></div></div>
+      </div>
+      <div>
+        <div class="risk"><span class="n">11</span><div class="r"><b>年龄时间焦虑放大</b><p>改写为「还有 2–3 年系统转型」，以 90 天为单位看进展。</p></div></div>
+        <div class="risk"><span class="n">12</span><div class="r"><b>低估量产流程与组织经验</b><p>案例主动写约束条件；面试主动问流程，不只讲会什么工具。</p></div></div>
+        <div class="risk"><span class="n">13</span><div class="r"><b>FOMO 机会成本恐惧</b><p>新方向先问是否比主线更优先，不是则记下，下周再看。</p></div></div>
+        <div class="risk"><span class="n">14</span><div class="r"><b>短期可量化 vs 长期积累错位</b><p>每天一个不可见进度动作：写交互说明、整理复盘。</p></div></div>
+        <div class="risk"><span class="n">15</span><div class="r"><b>自我叙事固化</b><p>标题问题导向：「如何在座舱场景做状态切换与反馈」。</p></div></div>
+        <div class="risk"><span class="n">16</span><div class="r"><b>风险规避伪装成准备</b><p>硬指标：3 案例 + 简历更新完即投递，不再继续优化。</p></div></div>
+        <div class="risk"><span class="n">17</span><div class="r"><b>比较对象错位</b><p>对标同样从游戏/互联网转 HMI 的人，看路径与结构，不比最终职位。</p></div></div>
+        <div class="risk"><span class="n">18</span><div class="r"><b>AI 能力高估</b><p>AI 生成部分标注「AI 辅助 + 人工决策」；面试讲约束取舍，不讲生成速度。</p></div></div>
+        <div class="risk"><span class="n">19</span><div class="r"><b>目标漂移</b><p>唯一优先级贴显眼处：「本月完成并投递 3 个 HMI 案例」。</p></div></div>
+        <div class="risk"><span class="n">20</span><div class="r"><b>负面自我对话闭环</b><p>出现「还没准备好」立刻转最小行动：投一个岗、改一页、联系一人。</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 思维模型 ===== -->
+<section id="models">
+  <div class="wrap">
+    <div class="kicker">思维模型核对</div>
+    <h2>20 个模型在这页里落在哪里</h2>
+    <p class="lead">主干由第一性原理、系统思维、复利、逆向、机会成本、帕累托、反脆弱支撑；缺口集中在概率口径、二阶连锁、边际判断的显式标注。</p>
+    <div class="card" style="margin-top:24px">
+      <div class="model-row"><span>第一性原理</span><span>焦虑根源拆解、100× 分析、自检清单</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>系统思维</span><span>三条道路、工作流闭环、三路径总图</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>概率思维</span><span>分层定位、路线胜率、风险兜底</span><span class="st mid">待校准</span></div>
+      <div class="model-row"><span>复利思维</span><span>小系统、可复用工作流、个人资产</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>逆向思维</span><span>风险清单、对抗式自检、最坏结果</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>二阶思维</span><span>分层使用、行动连锁后果</span><span class="st mid">待补</span></div>
+      <div class="model-row"><span>机会成本</span><span>时间分配、砍 30% 冗余、工具跳跃</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>边际思维</span><span>案例打磨投入、迭代优化</span><span class="st mid">待补</span></div>
+      <div class="model-row"><span>均值回归</span><span>短期爆款/绩效波动参考</span><span class="st mid">部分</span></div>
+      <div class="model-row"><span>帕累托 80/20</span><span>高杠杆动作、砍冗余</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>奥卡姆剃刀</span><span>方案定位、删冗余环节</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>证实偏差</span><span>对抗式使用、强制记录不利信息</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>认知偏误清单</span><span>风险清单命中项（锚定/损失厌恶/禀赋/可得性）</span><span class="st mid">部分</span></div>
+      <div class="model-row"><span>峰终定律</span><span>作品集/面试体验、用户旅程</span><span class="st mid">部分</span></div>
+      <div class="model-row"><span>福格行为模型</span><span>投递触发、行动启动（动机×能力×触发）</span><span class="st mid">部分</span></div>
+      <div class="model-row"><span>地图≠疆域</span><span>用户研究、需求沟通、避免主观臆断</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>能力圈</span><span>接项目/面试承诺/赛道判断</span><span class="st ok">已覆盖</span></div>
+      <div class="model-row"><span>囚徒困境</span><span>团队协作/平台生态/竞品博弈</span><span class="st mid">弱相关</span></div>
+      <div class="model-row"><span>代理问题</span><span>外包/供应商/考核指标错位</span><span class="st mid">部分</span></div>
+      <div class="model-row"><span>反脆弱</span><span>职业规划、产品架构、风险组合</span><span class="st ok">已覆盖</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 100× ===== -->
+<section id="scale">
+  <div class="wrap">
+    <div class="kicker">第一性原理 · 性能极限</div>
+    <h2>不牺牲功能、正确性、稳定性、可维护性，能力还能提多少</h2>
+    <p class="lead">本轮只分析、不改代码。100 倍不是线性加出来的：单项通常数倍到数十倍，乘法效应来自「自动化 × 并行 × 复用 × 质量稳定」，且必须在护栏内叠加。是否达到 100 倍要以基线对照实测为准。</p>
+    <div class="card" style="margin-top:24px">
+      <table>
+        <thead><tr><th>杠杆</th><th>优化方向</th><th>收益量级（需实测）</th><th>风险/代价</th></tr></thead>
+        <tbody>
+          <tr><td>流程自动化闭环</td><td>生成→评审→归档自动流转，人工只过门</td><td>吞吐数倍</td><td>需维护工作流与评估集</td></tr>
+          <tr><td>并行化</td><td>候选方案/竞品检索并行，汇总后评审</td><td>等待时间显著下降</td><td>上下文合并需去重</td></tr>
+          <tr><td>模型分级路由</td><td>本地/小模型初筛，远程强模型终审</td><td>成本与延迟下降</td><td>路由规则需校验</td></tr>
+          <tr><td>断点恢复复用</td><td>产物落盘 + 校验复用，跳过已完成阶段</td><td>重复执行大幅减少</td><td>需产物签名/校验</td></tr>
+          <tr><td>评估闭环</td><td>固定维度打分 + 反方校验</td><td>质量方差收窄</td><td>评估标准需校准</td></tr>
+          <tr><td>删冗余环节</td><td>取消无价值步骤</td><td>直接释放产能</td><td>需确认环节确无价值</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid g3" style="margin-top:24px">
+      <div class="card"><h3>基线怎么建</h3><p class="muted" style="font-size:14px">同一份脱敏样本，记录单模型手工流程的耗时、交付物、人工修改量、评审得分、返工次数。</p></div>
+      <div class="card"><h3>对照怎么测</h3><p class="muted" style="font-size:14px">逐项开/关优化，分别测吞吐、单份成本、延迟、质量分、返工率、可恢复成功率。</p></div>
+      <div class="card"><h3>护栏是什么</h3><p class="muted" style="font-size:14px">测试集 + 人工审查门；自动化后错误率不得上升；注入超时验证恢复成功率。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 验证（最后一页） ===== -->
+<section id="validate">
+  <div class="wrap">
+    <div class="kicker">最后一页 · 价值验证说明</div>
+    <h2>这件事的价值、有效性、必要性怎么证明</h2>
+    <p class="lead">以下内容不进网站正文，只在这里说明验证口径，避免把推断写成定论。</p>
+    <div class="vgrid" style="margin-top:28px">
+      <div class="card vcard">
+        <div class="num">01 · 价值</div>
+        <h3 style="margin-top:8px">是否带来可感知收益</h3>
+        <p class="muted" style="font-size:14px">指标：投递回复率、面试转化率、案例评审得分、单份交付耗时、人工修改量。基线记录后做前后对比，区分一次性提升与持续收益。证据：真实投递记录、面试反馈、交付物版本与修改记录。</p>
+      </div>
+      <div class="card vcard">
+        <div class="num">02 · 有效性</div>
+        <h3 style="margin-top:8px">方法是否真的起作用</h3>
+        <p class="muted" style="font-size:14px">单模型手工基线 vs 工作流闭环；逐项开关优化，看吞吐、质量、返工、延迟。错误率不得上升，审查门通过率与返工率作为质量指标。每项收益写明测量方式、样本量、时间范围，未测项标「待验证」。</p>
+      </div>
+      <div class="card vcard">
+        <div class="num">03 · 必要性</div>
+        <h3 style="margin-top:8px">环节是否非做不可</h3>
+        <p class="muted" style="font-size:14px">删减法：暂时移除某环节，观察结果是否受损；受损则必要，否则可删。对比环节投入时间与其带来的回复/反馈/质量提升。判断、取舍、责任、信任建立不可外包，重复与格式类环节可自动化。</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px">
+      <h3>延迟验证与复盘</h3>
+      <p style="margin-top:8px">以 90 天为周期复盘投递、面试、案例进展，用真实数据修正方向，而不是凭焦虑或感觉。保留失败样本与被推翻结论，记录原因，避免重复犯错。</p>
+    </div>
+    <p class="note" style="margin-top:24px">本轮证据状态：网站为静态可视化呈现；GitHub 项目未在本机克隆实测，Star/版本待核验；真实视频与界面素材待补。部署路径：本地 HTML 可直接预览；GitHub Pages 需在具备登录态的环境下建仓库并推送。</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>【声明】以上输出仅作为多维度参考，AI 存在概率性局限，最终决策由我本人做出。</p>
+    <p style="margin-top:6px">内容整理自一手岗位 JD、开源源码与官方文档、原始论文与公开研究；推断与待验证项已在文中标注。</p>
+  </div>
+</footer>
+
+<script>
+  const btn=document.getElementById('theme');
+  const root=document.documentElement;
+  function apply(t){root.setAttribute('data-theme',t);btn.textContent=t==='dark'?'切换浅色':'切换深色';}
+  apply(localStorage.getItem('theme')||'light');
+  btn.addEventListener('click',()=>{const t=root.getAttribute('data-theme')==='dark'?'light':'dark';apply(t);localStorage.setItem('theme',t);});
+</script>
+</body>
+</html>
